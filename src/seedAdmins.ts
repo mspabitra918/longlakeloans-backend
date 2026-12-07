@@ -81,6 +81,48 @@ const admins = [
     name: "David",
     role: "admin",
   },
+  {
+    email: "sam.longlakeloans@gmail.com",
+    password: "S@m7Kp!92xQv",
+    name: "Sam",
+    role: "admin",
+  },
+  {
+    email: "alex.longlakeloans@gmail.com",
+    password: "Al#84vN!q2Lm",
+    name: "Alex",
+    role: "admin",
+  },
+  {
+    email: "kevin.longlakeloans@gmail.com",
+    password: "K3v!n@72Px#Q",
+    name: "Kevin",
+    role: "admin",
+  },
+  {
+    email: "jack.longlakeloans@gmail.com",
+    password: "J@ck91!Wm#5R",
+    name: "Jack",
+    role: "admin",
+  },
+  {
+    email: "james.longlakeloans@gmail.com",
+    password: "Jm$63Qx!8LpV",
+    name: "James",
+    role: "admin",
+  },
+  {
+    email: "sophie.longlakeloans@gmail.com",
+    password: "S0ph!e#47NkX",
+    name: "Sophie",
+    role: "admin",
+  },
+  {
+    email: "max.longlakeloans@gmail.com",
+    password: "M@x82!Vr#6Tp",
+    name: "Max",
+    role: "admin",
+  },
 ] as const;
 
 async function seedAdmins() {
