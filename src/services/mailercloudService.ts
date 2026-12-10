@@ -17,12 +17,14 @@ export async function sendEmail({
   subject,
   html,
   text,
+  replyTo = process.env.REPLY_TO_EMAIL || "support@longlakeloans.com",
   campaignId = process.env.MAILERCLOUD_CAMPAIGN_ID,
 }: {
   to: string;
   subject: string;
   html: string;
   text?: string;
+  replyTo?: string;
   campaignId?: string;
 }) {
   const missing = [
@@ -41,8 +43,6 @@ export async function sendEmail({
     throw new Error(`Email is not configured; missing: ${missing.join(", ")}`);
   }
 
-  // MailerCloud rejects the mld-track-* headers unless a campaign id comes with
-  // them, so tracking is only requested when one is configured.
   const headers = campaignId
     ? {
         "mld-track-campaign-id": campaignId,
@@ -56,6 +56,7 @@ export async function sendEmail({
     const info = await transporter.sendMail({
       from: `"${process.env.FROM_NAME || process.env.MAILERCLOUD_FROM_NAME || "LongLake Loans"}" <${process.env.FROM_EMAIL || process.env.MAILERCLOUD_FROM_EMAIL}>`,
       to,
+      replyTo,
       subject,
       html,
       text,
