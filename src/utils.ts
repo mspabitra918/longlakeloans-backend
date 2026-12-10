@@ -40,3 +40,22 @@ export async function generateUniqueId(
 
   return id;
 }
+
+/**
+ * Clean up a pasted/typed admin search term so it matches stored values.
+ * Pasting from email, PDFs, spreadsheets or chat apps often brings along
+ * invisible characters (zero-width spaces, BOM, soft hyphens, direction
+ * marks), non-breaking spaces, tabs/newlines and wrapping quotes/brackets
+ * that make an exact-looking value match nothing.
+ */
+export function normalizeSearch(raw: unknown): string {
+  if (typeof raw !== "string") return "";
+  return raw
+    .normalize("NFKC")
+    .replace(/[\u200B-\u200F\u202A-\u202E\u2060-\u2064\uFEFF\u00AD]/g, "")
+    .replace(/[\s\u00A0\u1680\u2000-\u200A\u2028\u2029\u202F\u205F\u3000]+/g, " ")
+    .trim()
+    .replace(/^["'`\u201C\u201D\u2018\u2019<\[]+/, "")
+    .replace(/["'`\u201C\u201D\u2018\u2019>\],;:]+$/, "")
+    .trim();
+}

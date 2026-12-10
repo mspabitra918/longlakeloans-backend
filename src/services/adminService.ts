@@ -1,6 +1,7 @@
 import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
 import { query, queryOne, execute } from "../db";
+import { normalizeSearch } from "../utils";
 import { randomUUID } from "node:crypto";
 
 const JWT_SECRET = process.env.JWT_SECRET || "dev-secret";
@@ -129,7 +130,7 @@ export async function listAdminUsersPaginated(
   const page = options.page || 1;
   const limit = options.limit || 20;
   const offset = (page - 1) * limit;
-  const search = options.search || "";
+  const search = normalizeSearch(options.search);
   const role = options.role || "";
   const whereClauses: string[] = [];
   const params: any[] = [];

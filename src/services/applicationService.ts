@@ -1,7 +1,7 @@
 import { query, queryOne, execute, transaction, type DbClient } from "../db";
 import { encrypt, hashSSN, decrypt } from "../encryption";
 import { sanitizeInput } from "../validation";
-import { generateUniqueId } from "../utils";
+import { generateUniqueId, normalizeSearch } from "../utils";
 import {
   cancelDripSequence,
   scheduleDripSequence,
@@ -1586,7 +1586,7 @@ export async function listApplications(
   const {
     status,
     country,
-    search,
+    search: rawSearch,
     date,
     dateFrom: rangeFrom,
     dateTo: rangeTo,
@@ -1596,6 +1596,7 @@ export async function listApplications(
     sortOrder = "desc",
   } = options;
 
+  const search = normalizeSearch(rawSearch);
   const conditions: string[] = [];
   const params: unknown[] = [];
   let paramIndex = 1;
@@ -1660,16 +1661,23 @@ export async function listApplications(
       params.push(hashes);
       params.push(`%${digitsOnly}%`);
     } else if (isNumericSearch) {
-      // Phone / ID numeric lookup — strip formatting from stored phone
+      // Phone / ID numeric lookup — strip formatting from stored phone.
+      // A pasted "+1 (555) 123-4567" should still match a stored 10-digit
+      // number, so also try it without the US country code.
+      const phoneDigits =
+        digitsOnly.length === 11 && digitsOnly.startsWith("1")
+          ? digitsOnly.slice(1)
+          : digitsOnly;
       conditions.push(
         `(
       REGEXP_REPLACE(phone, '[^0-9]', '', 'g') ILIKE $${paramIndex}
+      OR REGEXP_REPLACE(phone, '[^0-9]', '', 'g') ILIKE $${paramIndex + 1}
       OR id::text ILIKE $${paramIndex}
       OR application_id::text ILIKE $${paramIndex}
     )`,
       );
-      params.push(`%${digitsOnly}%`);
-      paramIndex++;
+      params.push(`%${digitsOnly}%`, `%${phoneDigits}%`);
+      paramIndex += 2;
     } else {
       // Text search: split by spaces and require all words to match
       const searchWords = search.split(/\s+/).filter((word) => word.length > 0);

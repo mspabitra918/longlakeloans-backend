@@ -1,4 +1,5 @@
 import { query, queryOne } from "../db";
+import { normalizeSearch } from "../utils";
 
 export interface ContactMessage {
   id: string;
@@ -25,7 +26,7 @@ export async function listMessages(options: ListMessagesOptions): Promise<{
   const page = options.page || 1;
   const limit = options.limit || 20;
   const offset = (page - 1) * limit;
-  const search = options.search || "";
+  const search = normalizeSearch(options.search);
 
   let whereClause = "";
   const params: any[] = [];
